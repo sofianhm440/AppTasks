@@ -377,6 +377,35 @@
     margin-top: 14px;
 }
 
+/* DARK MODE */
+.dark .task-card {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+.dark .task-card-header h3 {
+    color: #f1f5f9;
+}
+
+.dark .task-priority {
+    color: #cbd5e1;
+}
+
+.dark .task-card-actions select {
+    background-color: #334155;
+    color: #f1f5f9;
+    border-color: #475569;
+}
+
+.dark .task-card-actions select option {
+    background-color: #1e293b;
+    color: #f1f5f9;
+}
+
+.dark .task-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
 @keyframes fadeOut {
     from {
         opacity: 1;
