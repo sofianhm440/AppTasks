@@ -10,7 +10,7 @@ export default function Dashboard({
 }) {
   return (
     <div>
-      {showTitle && <h2>My Tasks</h2>}
+      {showTitle && <h2 style={{ marginTop: "12px" }}>My Tasks</h2>}
       <Tasks
         search={search}
         setSearch={setSearch}

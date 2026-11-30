@@ -79,25 +79,6 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
       task.title.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const getDeadlineStatus = (deadline) => {
-    if (!deadline) return "No deadline";
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const dueDate = new Date(deadline + "T00:00:00");
-
-    if (dueDate < today) {
-      return "Overdue";
-    }
-
-    if (dueDate.getTime() === today.getTime()) {
-      return "Due Today";
-    }
-
-    return "Upcoming";
-  };
-
   const [selectedTask, setSelectedTask] = useState(null);
   const [isClosing, setIsClosing] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -108,7 +89,7 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
   return (
     <div className="task-list">
       {showActions && (
-        <div className="task-actions">
+        <div className="task-toolbar-section">
           <div className="toolbar">
             <button
               className="add-btn"
@@ -147,12 +128,6 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
                 <option value="High">High</option>
               </select>
 
-              <input
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-              />
-
               <button type="submit">Add Task</button>
             </form>
           )}
@@ -171,43 +146,29 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
       ) : (
         filteredTasks.map((task) => (
           <div key={task.id} className="task-card">
-            <h3>{task.title}</h3>
-
-            <p>
-              Deadline:{" "}
-              {task.deadline
-                ? new Date(task.deadline + "T00:00:00").toLocaleDateString(
-                    "en-GB",
-                    {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    },
-                  )
-                : "No deadline"}
-            </p>
-            <div className="task-statuses">
-              {task.deadline && (
-                <span
-                  className={`deadline-status ${getDeadlineStatus(task.deadline, task.status).toLowerCase().replace(" ", "-")}`}
-                >
-                  {getDeadlineStatus(task.deadline, task.status)}
-                </span>
-              )}
+            <div className="task-card-header">
+              <h3>{task.title}</h3>
 
               <span
-                className={`status-badge ${task.status === "Completed" ? "Completed" : task.status === "In Progress" ? "in-progress" : "todo"}`}
+                className={`status-badge ${task.status
+                  .toLowerCase()
+                  .replace(" ", "-")}`}
               >
                 {task.status}
               </span>
             </div>
+
             <div className="task-priority">
               <span>Priority</span>
+
               <strong
                 className={`priority-badge ${task.priority.toLowerCase()}`}
               >
                 {task.priority}
               </strong>
+            </div>
+
+            <div className="task-card-actions">
               <button
                 className="view-btn"
                 onClick={() => {
@@ -263,28 +224,6 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
             <div>
               <span>Priority</span>
               <strong>{selectedTask.priority}</strong>
-            </div>
-
-            <div>
-              <span>Deadline</span>
-              <strong>
-                {selectedTask.deadline
-                  ? new Date(
-                      selectedTask.deadline + "T00:00:00",
-                    ).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "No deadline"}
-              </strong>
-            </div>
-
-            <div>
-              <span>Deadline Status</span>
-              <strong>
-                {getDeadlineStatus(selectedTask.deadline, selectedTask.status)}
-              </strong>
             </div>
           </div>
         </div>
