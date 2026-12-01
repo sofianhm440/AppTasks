@@ -1,84 +1,101 @@
-/* global require */
+require("dotenv").config({
+  path: __dirname + "/.env",
+});
+
 const express = require("express");
 const cors = require("cors");
+const supabase = require("./supabase");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 const PORT = 5001;
-const tasks = [
-  {
-    id: 1,
-    title: "Belajar React JS",
-    status: "In Progress",
-    priority: "High",
-  },
-  {
-    id: 2,
-    title: "Membuat Portfolio",
-    status: "Completed",
-    priority: "Medium",
-  },
-  {
-    id: 3,
-    title: "Belajar Backend",
-    status: "Todo",
-    priority: "High",
-  },
-];
 
-app.get("/api/tasks", (req, res) => {
-  console.log("GET TASKS BERHASIL DI PANGGIL");
-  res.json(tasks);
-});
+app.get("/api/tasks", async (req, res) => {
+  console.log("GET /api/tasks terpanggil");
+  const { data, error } = await supabase
+    .from("Tasks")
+    .select("*")
+    .order("id", { ascending: true });
 
-app.post("/api/tasks", (req, res) => {
-  const newTask = {
-    id: Date.now(),
-    ...req.body,
-    status: "Todo",
-    deadline: req.body.deadline,
-  };
-  tasks.push(newTask);
-  res.status(201).json(newTask);
-});
+  console.log("Supabase error:", error);
+  console.log("Supabase data:", data);
 
-app.delete("/api/tasks/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const taskIndex = tasks.findIndex((task) => task.id === id);
-  if (taskIndex === -1) {
-    return res.status(404).json({
-      message: "Task tidak ditemukan",
+  if (error) {
+    return res.status(500).json({
+      message: error.message,
     });
   }
-  const deletedTask = tasks.splice(taskIndex, 1);
+
+  res.json(data);
+});
+
+app.post("/api/tasks", async (req, res) => {
+  const { title, priority } = req.body;
+
+  const { data, error } = await supabase
+    .from("Tasks")
+    .insert([
+      {
+        title,
+        priority,
+        status: "Todo",
+      },
+    ])
+    .select()
+    .single();
+
+  if (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+
+  res.status(201).json(data);
+});
+
+app.delete("/api/tasks/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { data, error } = await supabase
+    .from("Tasks")
+    .delete()
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
 
   res.json({
     message: "Task berhasil dihapus",
-    task: deletedTask[0],
+    task: data,
   });
 });
 
-app.put("/api/tasks/:id", (req, res) => {
-  console.log("PUT BERHASIL DI PANGGIL");
+app.put("/api/tasks/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const task = tasks.find((task) => task.id === id);
+  const { status } = req.body;
 
-  console.log("ID YANG DICARI:", id);
-  console.log("TASK DITEMUKAN:", task);
+  const { data, error } = await supabase
+    .from("Tasks")
+    .update({ status })
+    .eq("id", id)
+    .select()
+    .single();
 
-  if (!task) {
+  if (error) {
     return res.status(404).json({
       message: "Task tidak ditemukan",
     });
   }
 
-  task.status = req.body.status;
-
   res.json({
     message: "Status berhasil diperbarui",
-    task: task,
+    task: data,
   });
 });
 

@@ -10,10 +10,17 @@ export default function App() {
   const [tasks, setTasks] = useState([]);
   const [search, setSearch] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
-  const [theme, setTheme] = useState("light");
+
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("theme") || "light";
+  });
 
   useEffect(() => {
-    fetch("https://app-tasks-omega.vercel.app/api/tasks")
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    fetch("http://localhost:5001/api/tasks/")
       .then((response) => response.json())
       .then((data) => setTasks(data));
   }, []);

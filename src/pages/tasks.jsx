@@ -7,7 +7,7 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
       "Are you sure want to delete this task?",
     );
     if (isConfirmed) {
-      fetch(`https://app-tasks-omega.vercel.app/api/tasks/${id}`, {
+      fetch(`http://localhost:5001/api/tasks/${id}`, {
         method: "DELETE",
       }).then(() =>
         setTasks((prevTask) => prevTask.filter((task) => task.id !== id)),
@@ -16,7 +16,7 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
   };
 
   const handleUpdate = (id, newStatus) => {
-    fetch(`https://app-tasks-omega.vercel.app/api/tasks/${id}`, {
+    fetch(`http://localhost:5001/api/tasks/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -50,7 +50,7 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
       return;
     }
 
-    fetch("https://app-tasks-omega.vercel.app/api/tasks", {
+    fetch("http://localhost:5001/api/tasks", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -58,16 +58,20 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
       body: JSON.stringify({
         title: title,
         priority: priority,
-        deadline: deadline,
       }),
     })
       .then((response) => response.json())
-      .then((newTask) => {
-        setTasks((prevTask) => [...prevTask, newTask]);
+      .then((data) => {
+        console.log("hasil Post:", data);
+
+        if (data.message) {
+          alert(data.message);
+        }
+
+        setTasks((prevTask) => [...prevTask, data]);
         setTitle("");
         setPriority("Medium");
         setIsFormOpen(false);
-        setDeadline("");
       });
   };
 
@@ -84,7 +88,6 @@ export default function Tasks({ tasks, setTasks, search, showActions = true }) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState("Medium");
-  const [deadline, setDeadline] = useState("");
 
   return (
     <div className="task-list">
