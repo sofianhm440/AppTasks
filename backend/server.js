@@ -10,7 +10,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 
 app.get("/api/tasks", async (req, res) => {
   console.log("GET /api/tasks terpanggil");
